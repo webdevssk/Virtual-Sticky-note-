@@ -1,0 +1,1377 @@
+/* ==========================================================================
+   Sticky Wall — Tactile Virtual Sticky Note Wall
+   ========================================================================== */
+
+:root {
+  /* Sticky Note Paper Palette (Curated, realistic matte paper tones) */
+  --note-yellow: #fff39e;
+  --note-yellow-top: #f7e67b;
+  --note-yellow-fold: #ebd45d;
+
+  --note-peach: #ffd5b4;
+  --note-peach-top: #f6c299;
+  --note-peach-fold: #e8ac7f;
+
+  --note-pink: #ffc9d8;
+  --note-pink-top: #f6b3c6;
+  --note-pink-fold: #e69cb1;
+
+  --note-mint: #c9f2d4;
+  --note-mint-top: #b3e6c1;
+  --note-mint-fold: #9bd6ac;
+
+  --note-sky: #c8e7ff;
+  --note-sky-top: #b0dafc;
+  --note-sky-fold: #96c7f0;
+
+  --note-lavender: #dfd4ff;
+  --note-lavender-top: #cebdf9;
+  --note-lavender-fold: #baa6ee;
+
+  --note-cream: #fcf8ec;
+  --note-cream-top: #f2ebd8;
+  --note-cream-fold: #e3dac2;
+
+  /* Ink Palette */
+  --ink-graphite: #2b2723;
+  --ink-blue: #1a4b8c;
+  --ink-red: #b52b27;
+  --ink-green: #1e6b43;
+
+  /* UI Surface */
+  --ui-bg: rgba(255, 253, 249, 0.88);
+  --ui-border: rgba(45, 38, 30, 0.11);
+  --ui-text: #27221d;
+  --ui-muted: #6f655a;
+  --ui-hover: rgba(45, 38, 30, 0.065);
+  --ui-shadow: 0 8px 28px rgba(32, 24, 16, 0.12), 0 1px 3px rgba(32, 24, 16, 0.08);
+
+  /* Fonts */
+  --font-ui: 'Plus Jakarta Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: 'Caveat', 'Noto Sans Sinhala', cursive;
+  --font-marker: 'Kalam', 'Noto Sans Sinhala', cursive;
+  --font-clean: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--ui-text);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Wall Surfaces (Tactile, textured physical surfaces)
+   ========================================================================== */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.28;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+}
+
+/* 1. Warm Studio Plaster Wall */
+body[data-wall='plaster'] {
+  background-color: #f1ede4;
+  background-image:
+    radial-gradient(ellipse at 20% 15%, rgba(255, 255, 255, 0.65) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(210, 198, 178, 0.35) 0%, transparent 60%),
+    linear-gradient(160deg, #f5f2ea 0%, #eae4d8 100%);
+}
+
+/* 2. Natural Corkboard */
+body[data-wall='cork'] {
+  background-color: #c79a6b;
+  background-image:
+    radial-gradient(rgba(82, 48, 22, 0.14) 1px, transparent 1.5px),
+    radial-gradient(rgba(255, 232, 198, 0.22) 1px, transparent 1.5px),
+    radial-gradient(ellipse at 50% 45%, rgba(235, 195, 145, 0.28) 0%, rgba(130, 82, 40, 0.28) 100%),
+    linear-gradient(145deg, #cfa172 0%, #b88758 100%);
+  background-size: 18px 18px, 24px 24px, 100% 100%, 100% 100%;
+  background-position: 0 0, 9px 11px, 0 0, 0 0;
+}
+
+body[data-wall='cork']::before {
+  opacity: 0.45;
+}
+
+/* 3. Warm Oak Wood Panel */
+body[data-wall='wood'] {
+  background-color: #a97b50;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(68, 40, 18, 0.08) 0px,
+      rgba(68, 40, 18, 0.08) 1px,
+      transparent 1px,
+      transparent 160px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 232, 200, 0.04) 0px,
+      rgba(82, 48, 20, 0.05) 3px,
+      transparent 6px,
+      transparent 14px
+    ),
+    radial-gradient(ellipse at 50% 35%, rgba(230, 186, 138, 0.25) 0%, rgba(86, 54, 28, 0.32) 100%),
+    linear-gradient(160deg, #b8895d 0%, #986a42 100%);
+}
+
+/* 4. Matte Slate Board */
+body[data-wall='slate'] {
+  background-color: #2c3135;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 80%, rgba(0, 0, 0, 0.25) 0%, transparent 60%),
+    linear-gradient(155deg, #343a3f 0%, #24292d 100%);
+}
+
+/* ==========================================================================
+   Top Floating Studio Bar
+   ========================================================================== */
+
+.top-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 14px;
+  background: var(--ui-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  box-shadow: var(--ui-shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+
+.brand-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px 3px 6px 3px;
+  background: linear-gradient(135deg, var(--note-yellow) 0%, var(--note-yellow) 75%, var(--note-yellow-fold) 76%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+  transform: rotate(-5deg);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+}
+
+.note-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ui-muted);
+  background: rgba(45, 38, 30, 0.06);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Search & Color Filter */
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(45, 38, 30, 0.05);
+  border: 1px solid rgba(45, 38, 30, 0.07);
+  border-radius: 11px;
+  padding: 4px 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.search-wrap:focus-within {
+  background: #ffffff;
+  border-color: rgba(45, 38, 30, 0.24);
+}
+
+.search-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--ui-muted);
+  flex-shrink: 0;
+}
+
+.search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-ui);
+  font-size: 0.83rem;
+  color: var(--ui-text);
+  width: 140px;
+  min-width: 80px;
+}
+
+.search-input::placeholder {
+  color: var(--ui-muted);
+}
+
+.color-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(45, 38, 30, 0.1);
+}
+
+.filter-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.filter-dot:hover {
+  transform: scale(1.18);
+}
+
+.filter-dot.active {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #27221d;
+}
+
+.filter-all {
+  background: conic-gradient(
+    var(--note-yellow) 0deg 60deg,
+    var(--note-peach) 60deg 120deg,
+    var(--note-pink) 120deg 180deg,
+    var(--note-mint) 180deg 240deg,
+    var(--note-sky) 240deg 300deg,
+    var(--note-lavender) 300deg 360deg
+  );
+}
+
+.filter-dot[data-color='yellow'] { background: var(--note-yellow); }
+.filter-dot[data-color='peach'] { background: var(--note-peach); }
+.filter-dot[data-color='pink'] { background: var(--note-pink); }
+.filter-dot[data-color='mint'] { background: var(--note-mint); }
+.filter-dot[data-color='sky'] { background: var(--note-sky); }
+.filter-dot[data-color='lavender'] { background: var(--note-lavender); }
+.filter-dot[data-color='cream'] { background: var(--note-cream); }
+
+/* Bar Actions */
+.bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wall-picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wall-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  padding: 2px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.wall-btn:hover {
+  transform: translateY(-1px);
+}
+
+.wall-btn.active {
+  border-color: var(--ui-text);
+}
+
+.wall-swatch {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.wall-swatch-plaster { background: #ede8dc; }
+.wall-swatch-cork { background: #c59563; }
+.wall-swatch-wood { background: #a7784e; }
+.wall-swatch-slate { background: #2d3338; }
+
+.divider {
+  width: 1px;
+  height: 18px;
+  background: var(--ui-border);
+  margin: 0 3px;
+}
+
+.icon-btn,
+.text-btn {
+  border: none;
+  background: transparent;
+  color: var(--ui-text);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.text-btn {
+  height: 30px;
+  padding: 0 9px;
+}
+
+.icon-btn svg,
+.text-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn:hover:not(:disabled),
+.text-btn:hover:not(:disabled) {
+  background: var(--ui-hover);
+}
+
+.icon-btn:active:not(:disabled),
+.text-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Main Wall Viewport & Canvas
+   ========================================================================== */
+
+.wall-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.wall-viewport.panning {
+  cursor: grabbing;
+}
+
+.wall-canvas {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.empty-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  text-align: center;
+  pointer-events: none;
+  max-width: 380px;
+  padding: 20px 26px;
+  border-radius: 16px;
+  background: rgba(255, 252, 245, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(45, 38, 30, 0.08);
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ui-text);
+}
+
+.empty-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ui-muted);
+}
+
+/* ==========================================================================
+   Sticky Note Card (Tactile Paper Realism)
+   ========================================================================== */
+
+.sticky-note {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 2px 2px 3px 2px;
+  background: var(--paper-bg, var(--note-yellow));
+  color: var(--ink-color, var(--ink-graphite));
+  box-shadow:
+    0 2px 4px rgba(24, 18, 12, 0.1),
+    0 10px 22px -6px rgba(24, 18, 12, 0.22);
+  transition:
+    box-shadow 0.18s ease,
+    opacity 0.2s ease,
+    filter 0.2s ease,
+    height 0.2s ease;
+  will-change: transform, left, top;
+  cursor: default;
+}
+
+/* Subtle realistic paper fiber grain */
+.sticky-note::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+/* Bottom-right subtle peeled paper lift shadow */
+.sticky-note::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 45%;
+  height: 16px;
+  z-index: -1;
+  background: rgba(20, 14, 8, 0.26);
+  filter: blur(7px);
+  transform: rotate(3.2deg);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.sticky-note:hover {
+  box-shadow:
+    0 4px 8px rgba(24, 18, 12, 0.12),
+    0 16px 30px -8px rgba(24, 18, 12, 0.28);
+}
+
+.sticky-note.is-dragging {
+  box-shadow:
+    0 16px 36px rgba(20, 14, 8, 0.3),
+    0 4px 12px rgba(20, 14, 8, 0.16);
+  cursor: grabbing;
+  transition: box-shadow 0.14s ease;
+}
+
+.sticky-note.is-dragging::after {
+  opacity: 0.15;
+}
+
+.sticky-note.is-dimmed {
+  opacity: 0.22;
+  filter: saturate(0.35);
+}
+
+.sticky-note.is-folded {
+  height: 44px !important;
+  min-height: 44px !important;
+  overflow: hidden;
+}
+
+.sticky-note.is-crumpling {
+  animation: crumpleOut 0.28s cubic-bezier(0.55, 0.05, 0.68, 0.53) forwards;
+  pointer-events: none;
+}
+
+@keyframes crumpleOut {
+  0% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 0.8;
+    filter: brightness(0.92);
+    transform: scale(0.75) rotate(14deg) skew(8deg, -6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.22) rotate(32deg) translateY(36px);
+  }
+}
+
+@keyframes stickIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.08) translateY(-10px) rotate(var(--note-rot, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(var(--note-rot, 0deg));
+  }
+}
+
+.sticky-note.just-created {
+  animation: stickIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+/* Color Variants */
+.sticky-note[data-color='yellow']   { --paper-bg: var(--note-yellow);   --paper-top: var(--note-yellow-top);   --paper-fold: var(--note-yellow-fold); }
+.sticky-note[data-color='peach']    { --paper-bg: var(--note-peach);    --paper-top: var(--note-peach-top);    --paper-fold: var(--note-peach-fold); }
+.sticky-note[data-color='pink']     { --paper-bg: var(--note-pink);     --paper-top: var(--note-pink-top);     --paper-fold: var(--note-pink-fold); }
+.sticky-note[data-color='mint']     { --paper-bg: var(--note-mint);     --paper-top: var(--note-mint-top);     --paper-fold: var(--note-mint-fold); }
+.sticky-note[data-color='sky']      { --paper-bg: var(--note-sky);      --paper-top: var(--note-sky-top);      --paper-fold: var(--note-sky-fold); }
+.sticky-note[data-color='lavender'] { --paper-bg: var(--note-lavender); --paper-top: var(--note-lavender-top); --paper-fold: var(--note-lavender-fold); }
+.sticky-note[data-color='cream']    { --paper-bg: var(--note-cream);    --paper-top: var(--note-cream-top);    --paper-fold: var(--note-cream-fold); }
+
+/* Ink Color Variants */
+.sticky-note[data-ink='graphite'] { --ink-color: var(--ink-graphite); }
+.sticky-note[data-ink='blue']     { --ink-color: var(--ink-blue); }
+.sticky-note[data-ink='red']      { --ink-color: var(--ink-red); }
+.sticky-note[data-ink='green']    { --ink-color: var(--ink-green); }
+
+/* Font Family Variants */
+.sticky-note[data-font='hand']   { --note-font: var(--font-hand);   --note-base-size: 1.38rem; --note-lh: 1.24; }
+.sticky-note[data-font='marker'] { --note-font: var(--font-marker); --note-base-size: 1.05rem; --note-lh: 1.42; }
+.sticky-note[data-font='clean']  { --note-font: var(--font-clean);  --note-base-size: 0.94rem; --note-lh: 1.5; }
+
+/* Font Size Multipliers */
+.sticky-note[data-size='sm'] { --size-scale: 0.86; }
+.sticky-note[data-size='md'] { --size-scale: 1; }
+.sticky-note[data-size='lg'] { --size-scale: 1.22; }
+
+/* ==========================================================================
+   Physical Attachments: Pushpin & Washi Tape
+   ========================================================================== */
+
+.note-attachment {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Realistic 3D Pushpin */
+.sticky-note[data-attach='pin'] .note-attachment {
+  top: -9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7b72 0%, #d9382e 55%, #8f1d17 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    0 5px 8px rgba(0, 0, 0, 0.34),
+    4px 7px 6px rgba(0, 0, 0, 0.18);
+}
+
+.sticky-note[data-attach='pin'] .note-attachment::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: rotate(-25deg);
+}
+
+/* Translucent Washi Tape Strip */
+.sticky-note[data-attach='tape'] .note-attachment {
+  top: -12px;
+  width: 82px;
+  height: 24px;
+  background: rgba(255, 250, 232, 0.62);
+  border-left: 1px dashed rgba(140, 125, 95, 0.35);
+  border-right: 1px dashed rgba(140, 125, 95, 0.35);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  transform: translateX(-50%) rotate(-2deg);
+  backdrop-filter: blur(1px);
+}
+
+/* ==========================================================================
+   Note Header (Adhesive Strip + Hover Actions)
+   ========================================================================== */
+
+.note-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 36px;
+  padding: 0 8px 0 10px;
+  background: linear-gradient(180deg, var(--paper-top) 0%, transparent 100%);
+  cursor: grab;
+  flex-shrink: 0;
+  border-radius: 2px 2px 0 0;
+}
+
+.sticky-note[data-attach='pin'] .note-header {
+  cursor: default;
+}
+
+.note-folded-preview {
+  display: none;
+  font-family: var(--note-font, var(--font-hand));
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-color);
+  padding-right: 4px;
+}
+
+.sticky-note.is-folded .note-folded-preview {
+  display: block;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sticky-note:hover .note-actions,
+.sticky-note.is-active .note-actions,
+.sticky-note.is-folded .note-actions {
+  opacity: 1;
+}
+
+.note-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: rgba(38, 30, 22, 0.68);
+  border-radius: 6px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.note-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.note-btn:hover {
+  background: rgba(38, 30, 22, 0.1);
+  color: rgba(24, 18, 12, 0.96);
+}
+
+.note-btn.active {
+  background: rgba(38, 30, 22, 0.14);
+  color: rgba(20, 14, 8, 1);
+}
+
+.note-btn.danger:hover {
+  background: rgba(196, 48, 43, 0.16);
+  color: #a81f1a;
+}
+
+/* ==========================================================================
+   Note Floating Style Popover (Colors, Fonts, Ink, Size)
+   ========================================================================== */
+
+.note-popover {
+  position: absolute;
+  top: 38px;
+  right: 8px;
+  z-index: 30;
+  width: 214px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.97);
+  border: 1px solid rgba(45, 38, 30, 0.14);
+  box-shadow: 0 12px 28px rgba(24, 18, 12, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--ui-text);
+  font-family: var(--font-ui);
+}
+
+.note-popover[hidden] {
+  display: none;
+}
+
+.pop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pop-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ui-muted);
+}
+
+.pop-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.pop-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.pop-swatch:hover {
+  transform: scale(1.14);
+}
+
+.pop-swatch.active {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #27221d;
+}
+
+.pop-swatch[data-color='yellow']   { background: var(--note-yellow); }
+.pop-swatch[data-color='peach']    { background: var(--note-peach); }
+.pop-swatch[data-color='pink']     { background: var(--note-pink); }
+.pop-swatch[data-color='mint']     { background: var(--note-mint); }
+.pop-swatch[data-color='sky']      { background: var(--note-sky); }
+.pop-swatch[data-color='lavender'] { background: var(--note-lavender); }
+.pop-swatch[data-color='cream']    { background: var(--note-cream); }
+
+.pop-row {
+  display: flex;
+  gap: 4px;
+}
+
+.pop-pill {
+  flex: 1;
+  border: 1px solid rgba(45, 38, 30, 0.14);
+  background: #fff;
+  color: var(--ui-text);
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.pop-pill:hover {
+  background: rgba(45, 38, 30, 0.05);
+}
+
+.pop-pill.active {
+  background: #27221d;
+  color: #fff;
+  border-color: #27221d;
+}
+
+.ink-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  padding: 0;
+}
+
+.ink-swatch.active {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #27221d;
+}
+
+.ink-swatch[data-ink='graphite'] { background: var(--ink-graphite); }
+.ink-swatch[data-ink='blue']     { background: var(--ink-blue); }
+.ink-swatch[data-ink='red']      { background: var(--ink-red); }
+.ink-swatch[data-ink='green']    { background: var(--ink-green); }
+
+/* ==========================================================================
+   Note Content Areas: Text, Checklist, Doodle Canvas
+   ========================================================================== */
+
+.note-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 14px 14px;
+  overflow: hidden;
+}
+
+.sticky-note.is-folded .note-body,
+.sticky-note.is-folded .note-footer,
+.sticky-note.is-folded .resize-handle,
+.sticky-note.is-folded .rotate-handle {
+  display: none;
+}
+
+/* Text Editor */
+.note-textarea {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--ink-color);
+  font-family: var(--note-font, var(--font-hand));
+  font-size: calc(var(--note-base-size, 1.38rem) * var(--size-scale, 1));
+  line-height: var(--note-lh, 1.24);
+  user-select: text;
+  overflow-y: auto;
+}
+
+.note-textarea::placeholder {
+  color: rgba(45, 38, 30, 0.36);
+}
+
+/* Checklist Mode */
+.checklist-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.checklist-box {
+  margin-top: 5px;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--ink-color);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checklist-text {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink-color);
+  font-family: var(--note-font, var(--font-hand));
+  font-size: calc(var(--note-base-size, 1.38rem) * var(--size-scale, 1) * 0.94);
+  line-height: 1.25;
+  padding: 1px 0;
+  user-select: text;
+  min-width: 0;
+}
+
+.checklist-item.checked .checklist-text {
+  text-decoration: line-through;
+  opacity: 0.52;
+}
+
+.checklist-del {
+  border: none;
+  background: transparent;
+  color: rgba(45, 38, 30, 0.4);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 3px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.12s ease, color 0.12s ease;
+}
+
+.checklist-item:hover .checklist-del,
+.checklist-item:focus-within .checklist-del {
+  opacity: 1;
+}
+
+.checklist-del:hover {
+  color: #a81f1a;
+}
+
+.checklist-add-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+  border: none;
+  background: rgba(38, 30, 22, 0.08);
+  color: var(--ink-color);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.checklist-add-btn:hover {
+  background: rgba(38, 30, 22, 0.14);
+}
+
+/* Doodle / Sketch Mode */
+.doodle-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.doodle-canvas {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: 4px;
+}
+
+.doodle-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(38, 30, 22, 0.14);
+}
+
+.doodle-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.doodle-btn {
+  border: none;
+  background: rgba(38, 30, 22, 0.07);
+  color: var(--ui-text);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.doodle-btn.active {
+  background: #27221d;
+  color: #fff;
+}
+
+/* Note Footer (Timestamp + subtle corner curl) */
+.note-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px 7px 14px;
+  font-size: 0.67rem;
+  font-weight: 500;
+  color: rgba(45, 38, 30, 0.44);
+  flex-shrink: 0;
+}
+
+/* Resize Handle (Bottom-right dog-ear / corner) */
+.resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  cursor: nwse-resize;
+  z-index: 5;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    var(--paper-fold) 50%,
+    var(--paper-fold) 100%
+  );
+  border-radius: 0 0 3px 0;
+  opacity: 0.7;
+  transition: opacity 0.14s ease, width 0.14s ease, height 0.14s ease;
+}
+
+.sticky-note:hover .resize-handle {
+  opacity: 1;
+}
+
+/* Rotate Handle (Bottom-left curved handle on hover) */
+.rotate-handle {
+  position: absolute;
+  left: -10px;
+  bottom: -10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(45, 38, 30, 0.18);
+  background: rgba(255, 253, 249, 0.94);
+  color: var(--ui-text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.14s ease;
+  z-index: 6;
+  padding: 0;
+}
+
+.rotate-handle svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sticky-note:hover .rotate-handle,
+.sticky-note.is-active .rotate-handle {
+  opacity: 1;
+}
+
+.rotate-handle:hover {
+  transform: scale(1.1);
+}
+
+/* ==========================================================================
+   Bottom Tactile Sticky Note Pad Dock
+   ========================================================================== */
+
+.pad-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px 12px;
+  background: var(--ui-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--ui-border);
+  border-radius: 20px;
+  box-shadow: var(--ui-shadow);
+}
+
+.dock-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ui-muted);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.pads-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sticky-pad {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: grab;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.sticky-pad:hover {
+  transform: translateY(-6px) rotate(-3deg);
+}
+
+.sticky-pad:active {
+  transform: translateY(-2px) scale(0.96);
+  cursor: grabbing;
+}
+
+/* Realistic stacked pad thickness */
+.pad-sheet {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px 3px 8px 3px;
+  background: var(--pad-color);
+  box-shadow:
+    0 2px 0 var(--pad-edge),
+    0 4px 0 rgba(0, 0, 0, 0.08),
+    0 6px 10px rgba(24, 18, 12, 0.22);
+}
+
+.pad-sheet::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(135deg, transparent 50%, var(--pad-edge) 50%);
+  border-radius: 0 0 8px 0;
+}
+
+.sticky-pad[data-color='yellow']   { --pad-color: var(--note-yellow);   --pad-edge: var(--note-yellow-fold); }
+.sticky-pad[data-color='peach']    { --pad-color: var(--note-peach);    --pad-edge: var(--note-peach-fold); }
+.sticky-pad[data-color='pink']     { --pad-color: var(--note-pink);     --pad-edge: var(--note-pink-fold); }
+.sticky-pad[data-color='mint']     { --pad-color: var(--note-mint);     --pad-edge: var(--note-mint-fold); }
+.sticky-pad[data-color='sky']      { --pad-color: var(--note-sky);      --pad-edge: var(--note-sky-fold); }
+.sticky-pad[data-color='lavender'] { --pad-color: var(--note-lavender); --pad-edge: var(--note-lavender-fold); }
+.sticky-pad[data-color='cream']    { --pad-color: var(--note-cream);    --pad-edge: var(--note-cream-fold); }
+
+/* ==========================================================================
+   Zoom Controls (Bottom Right)
+   ========================================================================== */
+
+.zoom-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  background: var(--ui-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  box-shadow: var(--ui-shadow);
+  padding: 3px;
+}
+
+.zoom-btn,
+.zoom-readout {
+  border: none;
+  background: transparent;
+  color: var(--ui-text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.zoom-btn {
+  width: 28px;
+  font-size: 1rem;
+}
+
+.zoom-readout {
+  padding: 0 8px;
+  min-width: 48px;
+}
+
+.zoom-btn:hover,
+.zoom-readout:hover {
+  background: var(--ui-hover);
+}
+
+/* ==========================================================================
+   Toast Notifications
+   ========================================================================== */
+
+.toast-container {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #231f1b;
+  color: #faf7f0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  animation: toastIn 0.2s ease;
+}
+
+.toast-action {
+  border: none;
+  background: var(--note-yellow);
+  color: #231f1b;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   Help Modal
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(20, 16, 12, 0.42);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #fffdf9;
+  border-radius: 18px;
+  border: 1px solid rgba(45, 38, 30, 0.12);
+  box-shadow: 0 24px 56px rgba(20, 14, 8, 0.28);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(45, 38, 30, 0.08);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 16px 20px 20px;
+}
+
+.tips-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: #3a332c;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: #f0ece3;
+  border: 1px solid #d7cfc2;
+  border-radius: 5px;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .top-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .color-filter {
+    display: none;
+  }
+
+  .dock-label {
+    display: none;
+  }
+
+  .zoom-controls {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pads-row {
+    gap: 7px;
+  }
+
+  .sticky-pad {
+    width: 32px;
+    height: 32px;
+  }
+}

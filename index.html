@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sticky Wall — Virtual Sticky Notes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4h24v18l-6 6H4z' fill='%23fff39e' stroke='%23d4be46' stroke-width='1.5'/%3E%3Cpath d='M22 28v-6h6z' fill='%23ebd45d'/%3E%3C/svg%3E" />
+  <meta name="description" content="A tactile virtual sticky note wall with colorful paper pads, drag and drop, tilt, resize, pushpins, washi tape, checklists, freehand doodling, and multiple wall textures." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@400;700&family=Noto+Sans+Sinhala:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-wall="plaster">
+  <!-- Top Floating Studio Bar -->
+  <header class="top-bar" role="banner">
+    <div class="brand">
+      <span class="brand-swatch" aria-hidden="true"></span>
+      <h1 class="brand-title">Sticky Wall</h1>
+      <span class="note-count" id="note-count" aria-live="polite">0 notes</span>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8" />
+        <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="Search notes..."
+        aria-label="Search sticky notes"
+        autocomplete="off"
+      />
+      <div class="color-filter" id="color-filter" role="group" aria-label="Filter notes by color">
+        <button type="button" class="filter-dot filter-all active" data-color="all" title="Show all colors" aria-label="Show all colors"></button>
+        <button type="button" class="filter-dot" data-color="yellow" title="Yellow" aria-label="Filter yellow notes"></button>
+        <button type="button" class="filter-dot" data-color="peach" title="Peach" aria-label="Filter peach notes"></button>
+        <button type="button" class="filter-dot" data-color="pink" title="Rose Pink" aria-label="Filter pink notes"></button>
+        <button type="button" class="filter-dot" data-color="mint" title="Mint Green" aria-label="Filter mint notes"></button>
+        <button type="button" class="filter-dot" data-color="sky" title="Sky Blue" aria-label="Filter sky blue notes"></button>
+        <button type="button" class="filter-dot" data-color="lavender" title="Lavender" aria-label="Filter lavender notes"></button>
+        <button type="button" class="filter-dot" data-color="cream" title="Cream" aria-label="Filter cream notes"></button>
+      </div>
+    </div>
+
+    <div class="bar-actions">
+      <!-- Wall Surface Picker -->
+      <div class="wall-picker" role="group" aria-label="Wall surface">
+        <button type="button" class="wall-btn active" data-wall="plaster" title="Studio Plaster Wall" aria-label="Studio Plaster Wall">
+          <span class="wall-swatch wall-swatch-plaster"></span>
+        </button>
+        <button type="button" class="wall-btn" data-wall="cork" title="Corkboard" aria-label="Corkboard">
+          <span class="wall-swatch wall-swatch-cork"></span>
+        </button>
+        <button type="button" class="wall-btn" data-wall="wood" title="Warm Oak Wall" aria-label="Warm Oak Wall">
+          <span class="wall-swatch wall-swatch-wood"></span>
+        </button>
+        <button type="button" class="wall-btn" data-wall="slate" title="Matte Slate Board" aria-label="Matte Slate Board">
+          <span class="wall-swatch wall-swatch-slate"></span>
+        </button>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <button type="button" class="icon-btn" id="btn-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 8H12.5C14.985 8 17 10.015 17 12.5C17 14.985 14.985 17 12.5 17H9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 5L5 8L8 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+        <svg viewBox="0 0 20 20" fill="none"><path d="M15 8H7.5C5.015 8 3 10.015 3 12.5C3 14.985 5.015 17 7.5 17H11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 5L15 8L12 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <button type="button" class="text-btn" id="btn-tidy" title="Neatly arrange unpinned notes">
+        <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span>Tidy</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-export" title="Export wall backup (JSON)" aria-label="Export wall backup">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M10 3V12M10 12L6.5 8.5M10 12L13.5 8.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14V15.5C4 16.328 4.672 17 5.5 17H14.5C15.328 17 16 16.328 16 15.5V14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-import" title="Import wall backup (JSON)" aria-label="Import wall backup">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M10 12V3M10 3L6.5 6.5M10 3L13.5 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14V15.5C4 16.328 4.672 17 5.5 17H14.5C15.328 17 16 16.328 16 15.5V14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <input type="file" id="import-file" accept="application/json" hidden />
+
+      <button type="button" class="icon-btn" id="btn-help" title="Tips & Shortcuts" aria-label="Tips and shortcuts">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/><path d="M8.3 7.8C8.6 6.9 9.3 6.5 10.1 6.5C11.2 6.5 11.9 7.2 11.9 8.1C11.9 9 11.2 9.4 10.5 9.8C10 10.1 9.8 10.4 9.8 11.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.9" cy="13.6" r="0.9" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Sticky Note Wall -->
+  <main class="wall-viewport" id="wall-viewport" aria-label="Sticky note wall">
+    <div class="wall-canvas" id="wall-canvas">
+      <!-- Sticky notes are rendered here -->
+    </div>
+
+    <!-- Empty wall hint -->
+    <div class="empty-hint" id="empty-hint" hidden>
+      <p class="empty-title">Your wall is clear</p>
+      <p class="empty-sub">Click or drag a sticky pad below, or double-click anywhere on the wall to stick a new note.</p>
+    </div>
+  </main>
+
+  <!-- Zoom Controls (Bottom Right) -->
+  <aside class="zoom-controls" aria-label="Wall zoom controls">
+    <button type="button" class="zoom-btn" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+    <button type="button" class="zoom-readout" id="btn-zoom-reset" title="Reset zoom and position">100%</button>
+    <button type="button" class="zoom-btn" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+  </aside>
+
+  <!-- Bottom Sticky Note Pad Dock (Peel & Stick) -->
+  <nav class="pad-dock" id="pad-dock" aria-label="Sticky note pads">
+    <span class="dock-label">Peel a note</span>
+    <div class="pads-row">
+      <button type="button" class="sticky-pad" data-color="yellow" title="Peel a Canary Yellow note (click or drag)" aria-label="New yellow sticky note">
+        <span class="pad-sheet"></span>
+      </button>
+      <button type="button" class="sticky-pad" data-color="peach" title="Peel a Warm Peach note (click or drag)" aria-label="New peach sticky note">
+        <span class="pad-sheet"></span>
+      </button>
+      <button type="button" class="sticky-pad" data-color="pink" title="Peel a Rose Pink note (click or drag)" aria-label="New pink sticky note">
+        <span class="pad-sheet"></span>
+      </button>
+      <button type="button" class="sticky-pad" data-color="mint" title="Peel a Mint Green note (click or drag)" aria-label="New mint sticky note">
+        <span class="pad-sheet"></span>
+      </button>
+      <button type="button" class="sticky-pad" data-color="sky" title="Peel a Sky Blue note (click or drag)" aria-label="New sky blue sticky note">
+        <span class="pad-sheet"></span>
+      </button>
+      <button type="button" class="sticky-pad" data-color="lavender" title="Peel a Lavender note (click or drag)" aria-label="New lavender sticky note">
+        <span class="pad-sheet"></span>
+      </button>
+      <button type="button" class="sticky-pad" data-color="cream" title="Peel a Cream Ivory note (click or drag)" aria-label="New cream sticky note">
+        <span class="pad-sheet"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification (for Undo Crumple / Save / Tidy) -->
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- Tips & Shortcuts Modal -->
+  <div class="modal-backdrop" id="help-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+      <div class="modal-header">
+        <h2 id="help-modal-title">Real-life Sticky Note Features</h2>
+        <button type="button" class="icon-btn" id="btn-close-help" aria-label="Close help">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul class="tips-list">
+          <li><strong>Peel &amp; Stick:</strong> Click any colorful pad at the bottom, drag straight off a pad onto the wall, or <strong>double-click</strong> any empty spot on the wall.</li>
+          <li><strong>Pushpin &amp; Washi Tape:</strong> Click the pin icon on a note to cycle between <em>Adhesive</em>, <em>Pushpin</em> (locks note in place), and <em>Washi Tape</em>.</li>
+          <li><strong>Write, Checklist &amp; Doodle:</strong> Switch a note between free text, interactive checkboxes, or freehand pen/highlighter sketching!</li>
+          <li><strong>Tilt &amp; Resize:</strong> Drag the bottom-right corner to resize, or drag the curved rotate handle to tilt your note naturally.</li>
+          <li><strong>Fold Up:</strong> Click the fold button on a note to tuck it up to a compact strip when your wall gets busy.</li>
+          <li><strong>Pan &amp; Zoom:</strong> Drag empty wall space to pan around, or use the bottom-right zoom controls.</li>
+          <li><strong>Shortcuts:</strong> <kbd>N</kbd> new note, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Y</kbd> redo, <kbd>Esc</kbd> deselect.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
