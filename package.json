@@ -1,0 +1,12 @@
+{
+  "name": "virtual-sticky-note-wall",
+  "version": "1.0.0",
+  "description": "A tactile Virtual Sticky Note Wall with real-life sticky note features: colorful paper pads, drag & drop, tilt, resize, pushpins, washi tape, checklists, freehand doodling, folding, and wall surfaces.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
